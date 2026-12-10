@@ -31,7 +31,7 @@ npm run preview    # serve the production build locally
 | Projects, metric tiles, screenshots | `projects` |
 | Footer line | `footer` |
 
-After deploying, replace `https://your-domain.vercel.app` with your real URL in `index.html` (canonical, Open Graph tags), `public/sitemap.xml`, `public/robots.txt` and `site.url` in `portfolio.js`.
+The live URL (`https://utkarsh1819.github.io`) is set in `index.html` (canonical, Open Graph tags), `public/sitemap.xml`, `public/robots.txt` and `site.url` in `portfolio.js`. Change all four if you move to another domain.
 
 ### Your own 3D model in the hero (optional)
 Put a `.glb` file in `public/models/` and set `site.heroModelUrl` to `'/models/your-model.glb'`. It appears in the hero next to the procedural machine (loaded with the Draco decoder in `public/draco/`). Leave it as `''` to skip it.
@@ -71,6 +71,11 @@ The form lives in the **Hire Me** modal (navbar, hero and contact buttons). If n
 On Vercel or Netlify, add the same variables in the project's **Environment Variables** settings, because `.env` is git-ignored.
 
 ## Deployment
+
+### GitHub Pages (live: https://utkarsh1819.github.io)
+`.github/workflows/deploy.yml` builds the site and publishes it on every push to `main`. Watch it under the repo's **Actions** tab.
+One-time setup: the repo is named `Utkarsh1819.github.io`, and **Settings → Pages → Source** is set to **GitHub Actions**.
+For the contact form, add `VITE_FORMSPREE_ID` (or the three `VITE_EMAILJS_*` values) under **Settings → Secrets and variables → Actions**, then re-run the workflow.
 
 ### Vercel
 1. Push the folder to a GitHub repository.

@@ -9,7 +9,7 @@ export const site = {
   title: 'Utkarsh Shrivastava — Mechanical Engineer',
   drawingNo: 'DWG NO. UTK-24BME',
   revision: 'REV C',
-  url: 'https://your-domain.vercel.app', // ← update after deploying (also in index.html + public/sitemap.xml)
+  url: 'https://utkarsh1819.github.io', // also in index.html + public/sitemap.xml + public/robots.txt
   heroModelUrl: '', // optional: path to a .glb in /public (e.g. '/models/assembly.glb') rendered inside the hero machine
 }
 
