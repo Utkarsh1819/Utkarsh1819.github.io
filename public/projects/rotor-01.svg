@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#111418"/>
+<g stroke="#3fb6ff" stroke-opacity=".08"><path d="M0 0V720"/><path d="M40 0V720"/><path d="M80 0V720"/><path d="M120 0V720"/><path d="M160 0V720"/><path d="M200 0V720"/><path d="M240 0V720"/><path d="M280 0V720"/><path d="M320 0V720"/><path d="M360 0V720"/><path d="M400 0V720"/><path d="M440 0V720"/><path d="M480 0V720"/><path d="M520 0V720"/><path d="M560 0V720"/><path d="M600 0V720"/><path d="M640 0V720"/><path d="M680 0V720"/><path d="M720 0V720"/><path d="M760 0V720"/><path d="M800 0V720"/><path d="M840 0V720"/><path d="M880 0V720"/><path d="M920 0V720"/><path d="M960 0V720"/><path d="M1000 0V720"/><path d="M1040 0V720"/><path d="M1080 0V720"/><path d="M1120 0V720"/><path d="M1160 0V720"/><path d="M1200 0V720"/><path d="M1240 0V720"/><path d="M1280 0V720"/><path d="M0 0H1280"/><path d="M0 40H1280"/><path d="M0 80H1280"/><path d="M0 120H1280"/><path d="M0 160H1280"/><path d="M0 200H1280"/><path d="M0 240H1280"/><path d="M0 280H1280"/><path d="M0 320H1280"/><path d="M0 360H1280"/><path d="M0 400H1280"/><path d="M0 440H1280"/><path d="M0 480H1280"/><path d="M0 520H1280"/><path d="M0 560H1280"/><path d="M0 600H1280"/><path d="M0 640H1280"/><path d="M0 680H1280"/><path d="M0 720H1280"/></g>
+<rect x="40" y="40" width="1200" height="640" fill="none" stroke="#3fb6ff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="14 8"/>
+<path d="M600 300h80M640 260v80" stroke="#ff6b1a" stroke-width="3"/>
+<circle cx="640" cy="300" r="26" fill="none" stroke="#ff6b1a" stroke-width="3"/>
+<text x="640" y="400" fill="#e7e9ec" font-family="monospace" font-size="34" text-anchor="middle">IMAGE SLOT — MODE SHAPE</text>
+<text x="640" y="450" fill="#949ca7" font-family="monospace" font-size="22" text-anchor="middle">Replace public/projects/rotor-01.svg with your ANSYS / CFD screenshot</text>
+<text x="640" y="485" fill="#949ca7" font-family="monospace" font-size="22" text-anchor="middle">(or add a .png/.jpg and update src in src/data/portfolio.js)</text>
+</svg>

@@ -1,0 +1,10 @@
+* text=auto
+*.pdf binary
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.mp3 binary
+*.woff2 binary
+*.wasm binary
+*.ico binary
