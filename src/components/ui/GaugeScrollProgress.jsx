@@ -1,15 +1,71 @@
-import { useScroll, useSpring, useTransform, useMotionValueEvent, m } from 'framer-motion'
-import { useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import { gsap } from '../../lib/smoothScroll'
 
-/** Analog pressure gauge (bottom-left) whose needle tracks page scroll, plus a hot-metal bar on top. */
+const reduceMotion = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Analog pressure gauge (bottom-left) whose needle tracks page scroll, plus a hot-metal bar on top.
+ * Runs on the shared GSAP ticker and writes straight to the DOM (no React re-renders while
+ * scrolling). The needle follows a critically damped spring: it glides and settles without
+ * overshoot or jitter; the readout rolls with the needle rather than jumping.
+ */
 export default function GaugeScrollProgress() {
-  const { scrollYProgress } = useScroll()
-  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 14, mass: 0.6 }) // slight needle overshoot
-  const needle = useTransform(smooth, [0, 1], [-135, 135])
-  const [pct, setPct] = useState(0)
+  const bar = useRef(null)
+  const dial = useRef(null)
   const needleRef = useRef(null)
-  useMotionValueEvent(scrollYProgress, 'change', (v) => setPct(Math.round(v * 100)))
-  useMotionValueEvent(needle, 'change', (v) => needleRef.current?.setAttribute('transform', `rotate(${v.toFixed(2)})`))
+  const readout = useRef(null)
+
+  useEffect(() => {
+    const reduced = reduceMotion()
+    let max = 1
+    const measure = () => (max = Math.max(1, document.documentElement.scrollHeight - innerHeight))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(document.body)
+    addEventListener('resize', measure, { passive: true })
+
+    const target = () => Math.min(1, Math.max(0, scrollY / max))
+    let x = target() // smoothed progress
+    let v = 0 // its velocity
+    let shownPct = -1
+    let shownDeg = null
+    const W = 9 // spring frequency (rad/s): ~0.35 s to settle, critically damped → no overshoot
+
+    const draw = () => {
+      const deg = -135 + x * 270
+      const d = deg.toFixed(1)
+      if (d !== shownDeg) {
+        shownDeg = d
+        needleRef.current?.setAttribute('transform', `rotate(${d})`)
+        if (bar.current) bar.current.style.transform = `scaleX(${x.toFixed(4)})`
+      }
+      const pct = Math.round(x * 100)
+      if (pct !== shownPct) {
+        shownPct = pct
+        if (readout.current) readout.current.textContent = String(pct)
+        dial.current?.setAttribute('aria-valuenow', String(pct))
+      }
+    }
+    const tick = (_, dtMs) => {
+      const t = target()
+      if (reduced) x = t
+      else {
+        const dt = Math.min(dtMs / 1000, 0.05)
+        // semi-implicit critically damped spring toward t
+        v += (W * W * (t - x) - 2 * W * v) * dt
+        x += v * dt
+        if (Math.abs(t - x) < 1e-4 && Math.abs(v) < 1e-4) (x = t), (v = 0)
+      }
+      draw()
+    }
+    draw()
+    gsap.ticker.add(tick)
+    return () => {
+      gsap.ticker.remove(tick)
+      ro.disconnect()
+      removeEventListener('resize', measure)
+    }
+  }, [])
 
   const pt = (deg, r) => {
     const a = ((deg - 90) * Math.PI) / 180
@@ -24,19 +80,21 @@ export default function GaugeScrollProgress() {
 
   return (
     <>
-      <m.div
+      <div
+        ref={bar}
         aria-hidden="true"
-        className="fixed top-0 right-0 left-0 z-[60] h-[3px] origin-left"
-        style={{ scaleX: smooth, background: 'linear-gradient(90deg, #ff3d00, var(--accent), #ffd27a)', boxShadow: '0 0 12px var(--accent)' }}
+        className="fixed top-0 right-0 left-0 z-[60] h-[3px] origin-left will-change-transform"
+        style={{ transform: 'scaleX(0)', background: 'linear-gradient(90deg, #ff3d00, var(--accent), #ffd27a)', boxShadow: '0 0 12px var(--accent)' }}
       />
       <div
+        ref={dial}
         role="progressbar"
         aria-label="Page scroll progress"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={pct}
-        className="fixed bottom-4 left-4 z-40 hidden h-[96px] w-[96px] rounded-full p-1 shadow-[var(--shadow)] sm:block"
-        style={{ background: 'radial-gradient(circle at 35% 30%, #d9dee4, #6b737d 55%, #2a2f35)' }}
+        aria-valuenow={0}
+        className="fixed left-3 z-40 h-[68px] w-[68px] rounded-full p-[3px] shadow-[var(--shadow)] sm:left-4 sm:h-[96px] sm:w-[96px] sm:p-1"
+        style={{ bottom: 'calc(0.75rem + env(safe-area-inset-bottom))', background: 'radial-gradient(circle at 35% 30%, #d9dee4, #6b737d 55%, #2a2f35)' }}
       >
         <svg viewBox="-50 -50 100 100" className="h-full w-full rounded-full" aria-hidden="true">
           <circle r="48" fill="#f1ede4" className="light:fill-[#f8fbff]" />
@@ -64,9 +122,9 @@ export default function GaugeScrollProgress() {
             PSI · SCROLL
           </text>
           <text y="28" textAnchor="middle" fontSize="8" fontWeight="700" fill="#1a1d22" fontFamily="var(--font-mono)">
-            {pct}
+            <tspan ref={readout}>0</tspan>
           </text>
-          <g ref={needleRef} transform="rotate(-135)">
+          <g ref={needleRef} transform="rotate(-135)" style={{ willChange: 'transform' }}>
             <path d="M -1.8 6 L 0 -40 L 1.8 6 Z" fill="#d62d1e" />
           </g>
           <circle r="5" fill="#2a2f35" />
